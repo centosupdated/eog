@@ -1,23 +1,21 @@
 %global _changelog_trimtime %(date +%s -d "1 year ago")
 
-%define gtk3_version 3.3.8
-%define glib2_version 2.31.0
+%define gtk3_version 3.14.0
+%define glib2_version 2.38.0
 %define gnome_desktop_version 2.91.2
-%define gnome_icon_theme_version 2.19.1
 %define desktop_file_utils_version 0.9
 %define libexif_version 0.6.14
 
 Summary: Eye of GNOME image viewer
 Name:    eog
-Version: 3.8.2
-Release: 5%{?dist}
+Version: 3.14.3
+Release: 1%{?dist}
 URL: http://projects.gnome.org/eog/
 #VCS: git:git://git.gnome.org/eog
-Source: http://download.gnome.org/sources/eog/3.8/%{name}-%{version}.tar.xz
+Source: http://download.gnome.org/sources/eog/3.14/%{name}-%{version}.tar.xz
 
-# updated translations from the upstream 3.8 branch
-# from 3.8.2 to 9cd753f7c73f36
-Patch0: update-translations.patch
+# missing translations
+Patch0: eog-translations-3.14.patch
 
 # The GFDL has an "or later version" clause embedded inside the license.
 # There is no need to add the + here.
@@ -33,7 +31,6 @@ BuildRequires: libjpeg-devel
 BuildRequires: gettext
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
 BuildRequires: gnome-desktop3-devel >= %{gnome_desktop_version}
-BuildRequires: gnome-icon-theme >= %{gnome_icon_theme_version}
 BuildRequires: libXt-devel
 BuildRequires: libxml2-devel
 BuildRequires: librsvg2-devel
@@ -45,7 +42,10 @@ BuildRequires: dbus-glib-devel
 BuildRequires: gobject-introspection-devel
 BuildRequires: zlib-devel
 BuildRequires: itstool
+
 Requires:      gsettings-desktop-schemas
+Requires:      glib2%{?_isa} >= %{glib2_version}
+Requires:      gtk3%{?_isa} >= %{gtk3_version}
 
 Requires(post):   desktop-file-utils >= %{desktop_file_utils_version}
 Requires(postun): desktop-file-utils >= %{desktop_file_utils_version}
@@ -60,8 +60,7 @@ eog is extensible through a plugin system.
 %package devel
 Summary: Support for developing plugins for the eog image viewer
 Group: Development/Libraries
-Requires: %{name} = %{version}-%{release}
-Requires: gtk3-devel
+Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
 The Eye of GNOME image viewer (eog) is the official image viewer for the
@@ -70,7 +69,7 @@ functionality to eog.
 
 %prep
 %setup -q
-%patch0 -p1
+%patch0 -p1 
 
 %build
 %configure
@@ -110,6 +109,7 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas >&/dev/null || :
 %{_bindir}/*
 %{_libdir}/eog
 %{_datadir}/GConf/gsettings/eog.convert
+%{_datadir}/appdata/eog.appdata.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.eog.enums.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.eog.gschema.xml
 
@@ -119,6 +119,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas >&/dev/null || :
 %{_datadir}/gtk-doc/
 
 %changelog
+* Mon Mar 23 2015 Richard Hughes <rhughes@redhat.com> - 3.14.3-1
+- Update to 3.14.3
+- Resolves: #1174581
+
 * Tue Feb 25 2014 Matthias Clasen <mclasen@redhat.com> - 3.8.2-5
 - Update translations
 Resolves: #1047841
